@@ -1,0 +1,67 @@
+package com.example.electricitycalculator_cdcs2405b_nuruddeen;
+
+import android.content.Intent;
+import android.database.Cursor;
+import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.Locale;
+
+public class HistoryActivity extends AppCompatActivity {
+
+    private ListView listViewBills;
+    private DatabaseHelper dbHelper;
+    private ArrayList<String> displayList;
+    private ArrayList<Integer> idList;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_history);
+        setTitle("Saved Monthly Bills");
+
+        listViewBills = findViewById(R.id.listViewBills);
+        dbHelper = new DatabaseHelper(this);
+
+        listViewBills.setOnItemClickListener((parent, view, position, id) -> {
+            int selectedBillId = idList.get(position);
+            Intent intent = new Intent(HistoryActivity.this, DetailActivity.class);
+            intent.putExtra("BILL_ID", selectedBillId);
+            startActivity(intent);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadBillsData();
+    }
+
+    private void loadBillsData() {
+        displayList = new ArrayList<>();
+        idList = new ArrayList<>();
+
+        Cursor cursor = dbHelper.getAllBills();
+        if (cursor.getCount() == 0) {
+            Toast.makeText(this, "No saved bills found. Calculate one first!", Toast.LENGTH_SHORT).show();
+        } else {
+            while (cursor.moveToNext()) {
+                int id = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_ID));
+                String month = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_MONTH));
+                double finalCost = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FINAL_COST));
+
+                idList.add(id);
+                displayList.add(String.format(Locale.getDefault(), "%s  —  RM %.2f", month, finalCost));
+            }
+        }
+        cursor.close();
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, displayList);
+        listViewBills.setAdapter(adapter);
+    }
+}
