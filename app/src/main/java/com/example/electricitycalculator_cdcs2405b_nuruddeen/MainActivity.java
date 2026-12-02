@@ -21,7 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private SeekBar seekBarRebate;
     private TextView tvRebateValue, tvTotalCharges, tvFinalCost;
     private DatabaseHelper dbHelper;
-    private int selectedRebate = 0;
+    private double selectedRebate = 0.0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,12 +47,12 @@ public class MainActivity extends AppCompatActivity {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, months);
         spinnerMonth.setAdapter(adapter);
 
-        seekBarRebate.setMax(5);
+        seekBarRebate.setMax(50);
         seekBarRebate.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                selectedRebate = progress;
-                tvRebateValue.setText("Rebate Percentage: " + selectedRebate + "%");
+                selectedRebate = progress / 10.0;
+                tvRebateValue.setText(String.format(Locale.getDefault(), "Rebate Percentage: %.1f%%", selectedRebate));
             }
 
             @Override
@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    public static double calculateFinalCost(double totalCharges, int rebatePercent) {
+    public static double calculateFinalCost(double totalCharges, double rebatePercent) {
         return totalCharges - (totalCharges * (rebatePercent / 100.0));
     }
 }

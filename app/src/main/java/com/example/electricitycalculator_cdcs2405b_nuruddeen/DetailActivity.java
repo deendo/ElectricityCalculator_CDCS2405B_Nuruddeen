@@ -23,7 +23,7 @@ public class DetailActivity extends AppCompatActivity {
     private TextView tvDetailRebate, tvDetailTotal, tvDetailFinal;
     private DatabaseHelper dbHelper;
     private int billId;
-    private int currentRebate = 0;
+    private double currentRebate = 0.0;
 
     private final String[] months = {"January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December"};
@@ -50,12 +50,12 @@ public class DetailActivity extends AppCompatActivity {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, months);
         spinnerDetailMonth.setAdapter(adapter);
 
-        seekBarDetailRebate.setMax(5);
+        seekBarDetailRebate.setMax(50);
         seekBarDetailRebate.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                currentRebate = progress;
-                tvDetailRebate.setText("Rebate Percentage: " + currentRebate + "%");
+                currentRebate = progress / 10.0;
+                tvDetailRebate.setText(String.format(Locale.getDefault(), "Rebate Percentage: %.1f%%", currentRebate));
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {}
@@ -72,7 +72,7 @@ public class DetailActivity extends AppCompatActivity {
         if (cursor.moveToFirst()) {
             String month = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_MONTH));
             int unit = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_UNIT));
-            currentRebate = cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_REBATE));
+            currentRebate = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_REBATE));
             double total = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_TOTAL_CHARGES));
             double finalCost = cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FINAL_COST));
 
@@ -83,8 +83,8 @@ public class DetailActivity extends AppCompatActivity {
                 }
             }
             etDetailUnit.setText(String.valueOf(unit));
-            seekBarDetailRebate.setProgress(currentRebate);
-            tvDetailRebate.setText("Rebate Percentage: " + currentRebate + "%");
+            seekBarDetailRebate.setProgress((int) Math.round(currentRebate * 10));
+            tvDetailRebate.setText(String.format(Locale.getDefault(), "Rebate Percentage: %.1f%%", currentRebate));
             tvDetailTotal.setText(String.format(Locale.getDefault(), "Total Charges: RM %.2f", total));
             tvDetailFinal.setText(String.format(Locale.getDefault(), "Final Cost After Rebate: RM %.2f", finalCost));
         }

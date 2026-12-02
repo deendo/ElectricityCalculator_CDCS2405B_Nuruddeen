@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "ElectricityBills.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_BILLS = "bills";
     public static final String COL_ID = "id";
@@ -29,7 +29,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COL_MONTH + " TEXT, " +
                 COL_UNIT + " INTEGER, " +
-                COL_REBATE + " INTEGER, " +
+                COL_REBATE + " REAL, " +
                 COL_TOTAL_CHARGES + " REAL, " +
                 COL_FINAL_COST + " REAL)";
         db.execSQL(createTable);
@@ -42,7 +42,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // CREATE
-    public boolean insertBill(String month, int unit, int rebate, double totalCharges, double finalCost) {
+    public boolean insertBill(String month, int unit, double rebate, double totalCharges, double finalCost) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_MONTH, month);
@@ -67,7 +67,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // UPDATE
-    public boolean updateBill(int id, String month, int unit, int rebate, double totalCharges, double finalCost) {
+    public boolean updateBill(int id, String month, int unit, double rebate, double totalCharges, double finalCost) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_MONTH, month);
